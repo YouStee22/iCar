@@ -1,8 +1,8 @@
 package com.example.icar.service;
 
 import com.example.icar.dao.ExpensesDao;
-import com.example.icar.models.CarDoesNotExistException;
-import com.example.icar.models.expenses.Expense;
+import com.example.icar.models.exceptions.CarDoesNotExistException;
+import com.example.icar.models.Expense;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -29,12 +29,13 @@ public class ExpensesServiceTest {
     public void addExpenseTest() {
         //given
         Expense expense = new Expense(1, "Toyota", 149.99);
+        when(expensesDao.carExistsById(1)).thenReturn(Boolean.TRUE);
 
         //when
         expenseService.addExpense(expense);
 
         //then
-        verify(expensesDao).addExpense(expense);
+        verify(expensesDao).addOrSumExpense(expense);
     }
 
     @Test
@@ -47,7 +48,7 @@ public class ExpensesServiceTest {
         assertThrows(CarDoesNotExistException.class, () -> expenseService.addExpense(expense));
 
         //then
-        verify(expensesDao, never()).addExpense(any());
+        verify(expensesDao, never()).addOrSumExpense(any());
     }
 
     @Test
@@ -58,6 +59,7 @@ public class ExpensesServiceTest {
         Expense e2 = new Expense(carId, "Oil change", 250.0);
 
         when(expensesDao.getExpensesByCarId(carId)).thenReturn(Arrays.asList(e1, e2));
+        when(expensesDao.carExistsById(1)).thenReturn(Boolean.TRUE);
 
         //when
         List<Expense> result = expenseService.getExpensesByCarId(carId);
@@ -82,5 +84,30 @@ public class ExpensesServiceTest {
 
         //then
         verify(expensesDao, never()).getExpensesByCarId(anyInt());
+    }
+
+    @Test
+    public void deleteExpenseTest() throws Exception {
+        //given
+        int expenseId = 1;
+        when(expensesDao.expenseExistsById(expenseId)).thenReturn(Boolean.TRUE);
+        //when
+        expenseService.deleteExpense(expenseId);
+        //then
+        verify(expensesDao).expenseExistsById(expenseId);
+        verify(expensesDao).deleteExpenseById(expenseId);
+    }
+
+    @Test
+    public void deleteExpenseToCarThatDoesNotExistTest() throws Exception {
+        //given
+        int expenseId = 0;
+        when(expensesDao.expenseExistsById(expenseId)).thenReturn(Boolean.FALSE);
+        //when + then
+        Exception exception = assertThrows(Exception.class, () -> expenseService.deleteExpense(expenseId));
+
+        assertEquals("Expense 0 not found", exception.getMessage());
+
+        verify(expensesDao).expenseExistsById(expenseId);
     }
 }

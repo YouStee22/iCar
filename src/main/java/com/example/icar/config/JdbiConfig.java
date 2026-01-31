@@ -1,10 +1,10 @@
 package com.example.icar.config;
 
-import com.example.icar.dao.CarDao;
+import com.example.icar.dao.CarsDao;
 import com.example.icar.dao.CodeDao;
 import com.example.icar.dao.ExpensesDao;
-import com.example.icar.dao.UserDeo;
-import com.example.icar.dao.users_cars.Users_cars;
+import com.example.icar.dao.UsersDao;
+import com.example.icar.dao.UsersCarsDao;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.sqlobject.SqlObjectPlugin;
 import org.springframework.context.annotation.Bean;
@@ -27,8 +27,8 @@ public class JdbiConfig {
     }
 
     @Bean
-    public CarDao carDao(Jdbi jdbi) {
-        return jdbi.onDemand(CarDao.class);
+    public CarsDao carDao(Jdbi jdbi) {
+        return jdbi.onDemand(CarsDao.class);
     }
 
     @Bean
@@ -37,8 +37,8 @@ public class JdbiConfig {
     }
 
     @Bean
-    public UserDeo userDao(Jdbi jdbi) {
-        return jdbi.onDemand(UserDeo.class);
+    public UsersDao userDao(Jdbi jdbi) {
+        return jdbi.onDemand(UsersDao.class);
     }
 
     @Bean
@@ -47,7 +47,7 @@ public class JdbiConfig {
     }
 
     @Bean
-    public Users_cars users_carsDao(Jdbi jdbi) {
-        return jdbi.onDemand(Users_cars.class);
+    public UsersCarsDao users_carsDao(Jdbi jdbi) {
+        return jdbi.onDemand(UsersCarsDao.class);
     }
 }

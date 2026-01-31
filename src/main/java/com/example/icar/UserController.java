@@ -1,13 +1,12 @@
 package com.example.icar;
 
-import com.example.icar.models.user.User;
+import com.example.icar.models.User;
 import com.example.icar.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/user")
-@CrossOrigin(origins = "*", exposedHeaders = "token")
 public class UserController {
 
     private final UserService userService;
@@ -26,6 +25,7 @@ public class UserController {
 
     @PostMapping()                          //jak rozwiązać sytuacje z hasłem i jego kodowanie
     public ResponseEntity<User> getUser(@RequestBody User user) {
+        System.out.println(user);
         return userService.getUser(user);
     }
 

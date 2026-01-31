@@ -1,4 +1,4 @@
-package com.example.icar.models.user;
+package com.example.icar.models;
 
 public class User {
 

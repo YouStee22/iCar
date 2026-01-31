@@ -1,10 +1,11 @@
 package com.example.icar.service;
 
-import com.example.icar.dao.UserDeo;
-import com.example.icar.models.user.User;
-import com.example.icar.service.emailService.EmailSender;
+import com.example.icar.dao.UsersDao;
+import com.example.icar.models.User;
+import com.example.icar.service.email.EmailClient;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -12,35 +13,49 @@ import java.util.Optional;
 @Service
 public class UserService {
 
-    private final UserDeo userDao;
+    private final UsersDao userDao;
+
+    private final EmailClient emailClient;
 
     private final AuthenticationCodeService codeService;
 
+    private final BCryptPasswordEncoder passwordEncoder;            //sprawdzić czy umiesznei tego w iCarApp jest ok
+
     final String newToken = "token";
 
-    public UserService(UserDeo userDao, AuthenticationCodeService codeService) {
+    public UserService(UsersDao userDao, EmailClient emailClient, AuthenticationCodeService codeService, BCryptPasswordEncoder passwordEncoder) {
         this.userDao = userDao;
+        this.emailClient = emailClient;
         this.codeService = codeService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public ResponseEntity<User> getUser(User user) {
         Optional<User> optionalUser = userDao.getUserByEmail(user);
+        System.out.println(optionalUser);
 
-        if (optionalUser.isPresent()) {
-            User user1 = optionalUser.get();
-
-            if (user1.isActive())
-                return ResponseEntity
-                        .ok()
-                        .header("token", newToken)
-                        .body(optionalUser.get());
-            else {
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-            }
-        } else {
-            System.out.println("Bład z danymi uzytkownika 'UserService.class'");
+        if (optionalUser.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
+        User userFromDb = optionalUser.get();
+
+        boolean passwordMatches = passwordEncoder.matches(
+                user.getPassword(),
+                userFromDb.getPassword()
+        );
+
+        if (!passwordMatches)
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        if (!userFromDb.isActive())
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+
+        userFromDb.setPassword(null);
+
+        return ResponseEntity.ok()
+                .header("Authorization", newToken)
+                .header("Access-Control-Expose-Headers", "Authorization")
+                .body(userFromDb);
     }
 
     public ResponseEntity<?> registerUser(User user) {
@@ -53,9 +68,14 @@ public class UserService {
         } else {
             System.out.println("Dodaje uzytkownika");
 
+            BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+            String hash = encoder.encode(user.getPassword());
+
+            user.setPassword(hash);
+
             int userId = userDao.addUser(user);
             int generatedCode = codeService.generateAndAddVerificationCode(userId);
-            new EmailSender(user.getEmail(), user.getName(), generatedCode);
+            emailClient.sendVerificationCode(user, generatedCode);
 
             return ResponseEntity
                     .status(HttpStatus.CREATED)

@@ -2,8 +2,8 @@ package com.example.icar.service;
 
 
 import com.example.icar.dao.ExpensesDao;
-import com.example.icar.models.CarDoesNotExistException;
-import com.example.icar.models.expenses.Expense;
+import com.example.icar.models.exceptions.CarDoesNotExistException;
+import com.example.icar.models.Expense;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,7 +21,6 @@ public class ExpenseService {
         this.expensesDao = expensesDao;
     }
 
-    @PostMapping("/api/expense/add")
     public ResponseEntity<?> addExpense(@RequestBody Expense expense) {
         System.out.println(expense);
 
@@ -31,7 +30,7 @@ public class ExpenseService {
             );
         }
 
-        expensesDao.addExpense(expense);
+        expensesDao.addOrSumExpense(expense);
 
         return ResponseEntity.ok(
                 Map.of(

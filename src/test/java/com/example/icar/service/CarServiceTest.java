@@ -1,15 +1,20 @@
 package com.example.icar.service;
 
 
-import com.example.icar.models.CarAlreadyExistsException;
-import com.example.icar.dao.CarDao;
-import com.example.icar.models.CarDoesNotExistException;
-import com.example.icar.models.car.Car;
+import com.example.icar.dao.UsersCarsDao;
+import com.example.icar.dao.UsersDao;
+import com.example.icar.models.exceptions.CarAlreadyExistsException;
+import com.example.icar.dao.CarsDao;
+import com.example.icar.models.exceptions.CarDoesNotExistException;
+import com.example.icar.models.Car;
+import com.example.icar.models.exceptions.UserDoesNotExistsException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,35 +25,42 @@ import static org.mockito.Mockito.*;
 public class CarServiceTest {
 
     @Mock
-    private CarDao carDao;
+    private CarsDao carsDao;
 
     @InjectMocks
     private CarService carService;
 
+    @Mock
+    private UsersCarsDao usersCarsDao;
+
+    @Mock
+    private UsersDao usersDao;
+
+    private final Car car = new Car(null, "BMW", "E46", "VIN", "Petrol");
+
     @Test
     public void testAddingCarTest() {
         //given
-        Car car = new Car(null, "BMW", "E46", "VIN", "Petrol");
-
+        //Car defined as field
         //when
         carService.addCar(car);
 
         //then
-        verify(carDao).addCar(car);
+        verify(carsDao).addCar(car);
     }
 
     @Test
     public void testAddingCarThatExistsTest() {
         //given
-        Car car = new Car(null, "BMW", "E46", "VIN", "Petrol");
-        when(carDao.carExistByVin(car.getVin())).thenReturn(true);
+        //Car defined as field
+        when(carsDao.carExistByVin(car.getVin())).thenReturn(true);
 
         // when + then
         assertThrows(CarAlreadyExistsException.class, () -> carService.addCar(car));
 
         // verify
-        verify(carDao, times(1)).carExistByVin(car.getVin());
-        verify(carDao, never()).addCar(any());
+        verify(carsDao, times(1)).carExistByVin(car.getVin());
+        verify(carsDao, never()).addCar(any());
     }
 
 
@@ -56,33 +68,89 @@ public class CarServiceTest {
     void testGetCarByIdTest() {
         // given
         int carId = 1;
-        Car expectedCar = new Car(null, "BMW", "E46", "VIN123", "Petrol");
+        //Car defined as field
 
-        when(carDao.getCarById(carId)).thenReturn(expectedCar);
+        when(carsDao.carExistsById(carId)).thenReturn(true);
+        when(carsDao.getCarById(carId)).thenReturn(car);
 
         // when
         Car actualCar = carService.getCarById(carId);
 
         // then
-        assertEquals(expectedCar, actualCar);
-        verify(carDao, times(1)).getCarById(carId);
+        assertEquals(car, actualCar);
+        verify(carsDao, times(1)).getCarById(carId);
     }
 
     @Test
-    void testGetCarById_CarNotFound_ThrowsException() {
-        // given
+    void testGetCarByIdCarDoesNotExistThrowsException() {
+        //given
         int carId = 99;
-        when(carDao.getCarById(carId)).thenReturn(null);
 
-        // when + then
+        //when + then
+        when(carsDao.carExistsById(carId)).thenReturn(false);
+
         assertThrows(CarDoesNotExistException.class, () -> carService.getCarById(carId));
 
-        // verify
-        verify(carDao, times(1)).getCarById(carId);
+        verify(carsDao).carExistsById(carId);
+        verify(carsDao, never()).getCarById(anyInt());
     }
 
-    //to ge car with wrong id?
+    @Test
+    void removeCarFromUserList() {
+        // given
+        int userId = 1;
+        int carId = 10;
 
+        when(carsDao.carExistsById(carId)).thenReturn(true);
+        // when
+        carService.removeCar(userId, carId);
 
+        // then
+        verify(usersCarsDao).removeCarFromUsersList(userId, carId);
+        verifyNoMoreInteractions(usersCarsDao);
+    }
 
+    @Test
+    void shouldThrowExceptionWhenCarDoesNotExist() {
+        // given
+        int userId = 1;
+        int carId = 10;
+
+        when(carsDao.carExistsById(carId)).thenReturn(false);
+
+        // when + then
+        assertThrows(CarDoesNotExistException.class, () -> carService.removeCar(userId, carId));
+
+        verify(usersCarsDao, never()).removeCarFromUsersList(anyInt(), anyInt());
+    }
+
+    @Test
+    void getAllCarsByIdTest() {
+        int userId = 1;
+        List<Integer> carIds = List.of(1);
+
+        List<Car> expected = List.of(new Car(null, "BMW", "E46", "VIN", "Petrol"));
+
+        when(usersDao.existsUserById(userId)).thenReturn(true);
+        when(usersCarsDao.getCarIdsByUserId(userId)).thenReturn(carIds);
+        when(carsDao.getCarsByIds(carIds)).thenReturn(expected);
+
+        List<Car> result = carService.getAllCarsBasedOnId(userId);
+
+        assertEquals(expected, result);
+    }
+
+    @Test
+    void getAllCarsByIdThatDoesNotExistThrowsException() {
+        // given
+        int userId = 99;
+
+        when(usersDao.existsUserById(userId)).thenReturn(false);
+
+        // when + then
+        assertThrows(UserDoesNotExistsException.class, () -> carService.getAllCarsBasedOnId(userId));
+
+        verify(usersDao).existsUserById(userId);
+        verifyNoInteractions(usersCarsDao, carsDao);
+    }
 }

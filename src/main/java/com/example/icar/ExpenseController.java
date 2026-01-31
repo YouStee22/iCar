@@ -1,6 +1,6 @@
 package com.example.icar;
 
-import com.example.icar.models.expenses.Expense;
+import com.example.icar.models.Expense;
 import com.example.icar.service.ExpenseService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -9,7 +9,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/expense")     //liczba mnoga
-@CrossOrigin("*")
 public class ExpenseController {
 
     private final ExpenseService expenseService;
@@ -35,13 +34,8 @@ public class ExpenseController {
     }
 
     @GetMapping("/car/{carId}")
-    public List<Expense> getExpensesByCarId(@PathVariable int carId, @RequestParam(required = false) String token) {
-        if (token == null || token.isEmpty()) {
-            System.out.println("No token provided!");
-        } else {
-            return expenseService.getExpensesByCarId(carId);
-        }
-        return null;
+    public List<Expense> getExpensesByCarId(@PathVariable int carId) {
+        return expenseService.getExpensesByCarId(carId);
     }
 
 

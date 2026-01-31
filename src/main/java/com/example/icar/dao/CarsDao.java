@@ -1,6 +1,6 @@
 package com.example.icar.dao;
 
-import com.example.icar.models.car.Car;
+import com.example.icar.models.Car;
 import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
 import org.jdbi.v3.sqlobject.customizer.Bind;
 import org.jdbi.v3.sqlobject.customizer.BindBean;
@@ -11,7 +11,7 @@ import org.jdbi.v3.sqlobject.statement.SqlUpdate;
 import java.util.List;
 
 @RegisterBeanMapper(Car.class)
-public interface CarDao {
+public interface CarsDao {
 
     @SqlUpdate("""
         INSERT INTO cars (photo, name, model, vin, fuel)
@@ -35,4 +35,7 @@ public interface CarDao {
 
     @SqlUpdate("DELETE FROM cars WHERE id = :carId")
     void removeCar(@Bind("carId") int carId);
+
+    @SqlQuery("SELECT EXISTS(SELECT 1 FROM cars WHERE id = :id)")
+    boolean carExistsById(@Bind("id") int id);
 }

@@ -1,4 +1,4 @@
-package com.example.icar.models.code;
+package com.example.icar.models;
 
 import java.time.LocalDateTime;
 

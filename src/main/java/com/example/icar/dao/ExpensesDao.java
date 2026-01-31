@@ -1,6 +1,6 @@
 package com.example.icar.dao;
 
-import com.example.icar.models.expenses.Expense;
+import com.example.icar.models.Expense;
 import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
 import org.jdbi.v3.sqlobject.customizer.Bind;
 import org.jdbi.v3.sqlobject.customizer.BindBean;
@@ -13,10 +13,9 @@ import java.util.List;
 public interface ExpensesDao {
 
     @SqlUpdate("""
-        INSERT INTO expenses (car_id, text, price)
-        VALUES (:carId, :text, :price)
+        INSERT INTO expenses (car_id, text, price) VALUES (:carId, :text, :price) ON DUPLICATE KEY UPDATE price = price + VALUES(price)
     """)
-    void addExpense(@BindBean Expense expense);
+    void addOrSumExpense(@BindBean Expense expense);
 
     @SqlQuery("SELECT * FROM expenses")
     List<Expense> getAllExpenses();

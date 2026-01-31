@@ -1,4 +1,4 @@
-package com.example.icar.models.expenses;
+package com.example.icar.models;
 
 public class Expense {
     private int id;

@@ -1,8 +1,9 @@
 package com.example.icar.service;
 
 import com.example.icar.dao.CodeDao;
-import com.example.icar.dao.UserDeo;
-import com.example.icar.models.code.Code;
+import com.example.icar.dao.UsersDao;
+import com.example.icar.models.Code;
+import com.example.icar.models.exceptions.UnvalidAuthenticationCode;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -14,13 +15,13 @@ public class AuthenticationCodeService {
 
     private final CodeDao codeDao;
 
-    private final UserDeo userDeo;
+    private final UsersDao usersDao;
 
     private Random random = new Random();
 
-    public AuthenticationCodeService(CodeDao codeDao, UserDeo userDeo) {
+    public AuthenticationCodeService(CodeDao codeDao, UsersDao usersDao) {
         this.codeDao = codeDao;
-        this.userDeo = userDeo;
+        this.usersDao = usersDao;
     }
 
     public int generateCode() {
@@ -37,16 +38,16 @@ public class AuthenticationCodeService {
         return number;
     }
 
-    public boolean verifyCode(Code code) {
+    public boolean verifyCode(Code code) throws Exception {
         Optional<Code> optionalCode = codeDao.findValidCode(code.getCode());
 
         if (optionalCode.isEmpty()) {
-            return false;
+            throw new UnvalidAuthenticationCode("Code " + code.getCode() + " is not valid");
         }
 
         Code dbCode = optionalCode.get();
 
-        userDeo.activateUser(dbCode.getUserId());
+        usersDao.activateUser(dbCode.getUserId());
         codeDao.deleteById(dbCode.getId());
 
         return true;

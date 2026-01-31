@@ -1,6 +1,6 @@
-package com.example.icar.dao.users_cars;
+package com.example.icar.dao;
 
-import com.example.icar.models.car.Car;
+import com.example.icar.models.Car;
 import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
 import org.jdbi.v3.sqlobject.customizer.Bind;
 import org.jdbi.v3.sqlobject.statement.SqlQuery;
@@ -9,21 +9,18 @@ import org.jdbi.v3.sqlobject.statement.SqlUpdate;
 import java.util.List;
 
 @RegisterBeanMapper(Car.class)
-public interface Users_cars {
-
+public interface UsersCarsDao {
+                                                    //zminic z users_cars na usersCars
     @SqlQuery("""
         SELECT car_id FROM user_cars WHERE user_id = :userId
     """)
     List<Integer> getCarIdsByUserId(@Bind("userId") int userId);
-
-    @SqlUpdate("""
+                                                                //rozdzielic np do userDao
+    @SqlUpdate("""  
         INSERT INTO user_cars (user_id, car_id)
         VALUES (:userId, :carId)
     """)
-    void addUserToCar(
-            @Bind("userId") int userId,
-            @Bind("carId") int carId
-    );
+    void addUserToCar(@Bind("userId") int userId, @Bind("carId") int carId);
 
     @SqlUpdate("""
         DELETE FROM user_cars WHERE user_id = :userId AND car_id = :carId

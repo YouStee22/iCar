@@ -1,9 +1,12 @@
 package com.example.icar.service;
 
-import com.example.icar.dao.users_cars.Users_cars;
-import com.example.icar.models.CarAlreadyExistsException;
-import com.example.icar.dao.CarDao;
-import com.example.icar.models.car.Car;
+import com.example.icar.dao.UsersCarsDao;
+import com.example.icar.dao.UsersDao;
+import com.example.icar.models.exceptions.CarAlreadyExistsException;
+import com.example.icar.dao.CarsDao;
+import com.example.icar.models.Car;
+import com.example.icar.models.exceptions.CarDoesNotExistException;
+import com.example.icar.models.exceptions.UserDoesNotExistsException;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
@@ -13,33 +16,39 @@ import java.util.Set;
 @Service
 public class CarService {
 
-    private final CarDao carDao;
+    private final CarsDao carsDao;
 
-    private final Users_cars users_cars;
+    private final UsersCarsDao users_carsDao;
 
-    public CarService(CarDao carDao, Users_cars usersCars) {
-        this.carDao = carDao;
-        users_cars = usersCars;
+    private final UsersDao usersDao;
+
+    public CarService(CarsDao carsDao, UsersCarsDao usersCars, UsersDao usersDao) {
+        this.carsDao = carsDao;
+        users_carsDao = usersCars;
+        this.usersDao = usersDao;
     }
 
     public void signUserToCar(int userId, int carId) {
-        users_cars.addUserToCar(userId, carId);
+        users_carsDao.addUserToCar(userId, carId);
     }
 
     public void addCar(Car car) {                                                   //jak nie to globalny identyfikator - UUID
-        if (carDao.carExistByVin(car.getVin())) {
+        if (carsDao.carExistByVin(car.getVin()))
             throw new CarAlreadyExistsException("Car with VIN " + car.getVin() + " already exists");
-        }
-        carDao.addCar(car);
+
+        carsDao.addCar(car);
     }
 
-    public void removeCar(int userId, int carId) {  //zleeeeeeeeeeeee ma byc po id zytkownika z listy a nie cale autp
-        users_cars.removeCarFromUsersList(userId, carId);
+    public void removeCar(int userId, int carId) {
+        if (!carsDao.carExistsById(carId)) {
+            throw new CarDoesNotExistException("Car with VIN " + carId + " does not exist");
+        }
+        users_carsDao.removeCarFromUsersList(userId, carId);
     }
 
     public List<Car> getAllCars(int userId) {
-        List<Integer> userCars = users_cars.getCarIdsByUserId(userId);
-        List<Car> cars = carDao.getAllCars();
+        List<Integer> userCars = users_carsDao.getCarIdsByUserId(userId);
+        List<Car> cars = carsDao.getAllCars();
 
         Set<Integer> userCarIds = new HashSet<>(userCars);
 
@@ -49,15 +58,21 @@ public class CarService {
     }
 
     public List<Car> getAllCarsBasedOnId(int user_id) {
-        List<Integer> carIds = users_cars.getCarIdsByUserId(user_id);
+        if (!usersDao.existsUserById(user_id)) {
+            throw new UserDoesNotExistsException("User " + user_id + " does not exist");
+        }
+        List<Integer> carIds = users_carsDao.getCarIdsByUserId(user_id);
         if (carIds == null || carIds.isEmpty()) {
             return List.of();
         }
 
-        return carDao.getCarsByIds(carIds);
+        return carsDao.getCarsByIds(carIds);
     }
 
     public Car getCarById(int carId) {
-        return carDao.getCarById(carId);
+        if (!carsDao.carExistsById(carId))
+            throw new CarDoesNotExistException("Car with ID " + carId + " does not exist");
+
+        return carsDao.getCarById(carId);
     }
 }
