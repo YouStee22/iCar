@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/expense")     //liczba mnoga
+@RequestMapping("/api/expense")
 public class ExpenseController {
 
     private final ExpenseService expenseService;

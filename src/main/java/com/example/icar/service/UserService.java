@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+
 @Service
 public class UserService {
 
@@ -23,7 +24,8 @@ public class UserService {
 
     final String newToken = "token";
 
-    public UserService(UsersDao userDao, EmailClient emailClient, AuthenticationCodeService codeService, BCryptPasswordEncoder passwordEncoder) {
+    //Zapomniałem XD dlaczego w konstruktorze powinno dalej byc final
+    public UserService(final UsersDao userDao, EmailClient emailClient, AuthenticationCodeService codeService, BCryptPasswordEncoder passwordEncoder) {
         this.userDao = userDao;
         this.emailClient = emailClient;
         this.codeService = codeService;

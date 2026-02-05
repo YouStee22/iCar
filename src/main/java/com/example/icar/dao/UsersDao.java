@@ -4,6 +4,7 @@ import com.example.icar.models.User;
 import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
 import org.jdbi.v3.sqlobject.customizer.Bind;
 import org.jdbi.v3.sqlobject.customizer.BindBean;
+import org.jdbi.v3.sqlobject.customizer.BindList;
 import org.jdbi.v3.sqlobject.statement.GetGeneratedKeys;
 import org.jdbi.v3.sqlobject.statement.SqlQuery;
 import org.jdbi.v3.sqlobject.statement.SqlUpdate;
@@ -35,5 +36,8 @@ public interface UsersDao {
 
     @SqlUpdate("UPDATE users SET active = 1 WHERE id = :userId")
     void activateUser(@Bind("userId") int userId);
+
+    @SqlQuery("SELECT * FROM users WHERE id IN (<ids>)")
+    List<User> getUsersByIds(@BindList("ids") List<Integer> ids);
 }
 

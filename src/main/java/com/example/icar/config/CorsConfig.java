@@ -9,7 +9,11 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**") // wszystkie endpointy
-                .allowedOriginPatterns("http://localhost:8888")
+                .allowedOriginPatterns(
+                        "http://localhost:8888",
+                        "http://localhost:5500",
+                        "http://127.0.0.1:5500"
+                )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // preflight
                 .allowedHeaders("*")   // zezwala Authorization
                 .exposedHeaders("Authorization") // JS może odczytać

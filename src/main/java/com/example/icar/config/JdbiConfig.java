@@ -1,7 +1,7 @@
 package com.example.icar.config;
 
 import com.example.icar.dao.CarsDao;
-import com.example.icar.dao.CodeDao;
+import com.example.icar.dao.CodesDao;
 import com.example.icar.dao.ExpensesDao;
 import com.example.icar.dao.UsersDao;
 import com.example.icar.dao.UsersCarsDao;
@@ -42,8 +42,8 @@ public class JdbiConfig {
     }
 
     @Bean
-    public CodeDao codeDao(Jdbi jdbi) {
-        return jdbi.onDemand(CodeDao.class);
+    public CodesDao codeDao(Jdbi jdbi) {
+        return jdbi.onDemand(CodesDao.class);
     }
 
     @Bean

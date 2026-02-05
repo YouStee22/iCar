@@ -1,6 +1,6 @@
 package com.example.icar.service;
 
-import com.example.icar.dao.CodeDao;
+import com.example.icar.dao.CodesDao;
 import com.example.icar.dao.UsersDao;
 import com.example.icar.models.Code;
 import com.example.icar.models.exceptions.UnvalidAuthenticationCode;
@@ -13,14 +13,14 @@ import java.util.Random;
 @Service
 public class AuthenticationCodeService {
 
-    private final CodeDao codeDao;
+    private final CodesDao codesDao;
 
     private final UsersDao usersDao;
 
     private Random random = new Random();
 
-    public AuthenticationCodeService(CodeDao codeDao, UsersDao usersDao) {
-        this.codeDao = codeDao;
+    public AuthenticationCodeService(CodesDao codesDao, UsersDao usersDao) {
+        this.codesDao = codesDao;
         this.usersDao = usersDao;
     }
 
@@ -34,12 +34,12 @@ public class AuthenticationCodeService {
         System.out.println(number + "   " + "for user " + userId);
         Code code = new Code(userId, String.valueOf(number), LocalDateTime.now().plusMinutes(15), false);
 
-        codeDao.insert(code);
+        codesDao.insert(code);
         return number;
     }
 
     public boolean verifyCode(Code code) throws Exception {
-        Optional<Code> optionalCode = codeDao.findValidCode(code.getCode());
+        Optional<Code> optionalCode = codesDao.findValidCode(code.getCode());
 
         if (optionalCode.isEmpty()) {
             throw new UnvalidAuthenticationCode("Code " + code.getCode() + " is not valid");
@@ -48,7 +48,7 @@ public class AuthenticationCodeService {
         Code dbCode = optionalCode.get();
 
         usersDao.activateUser(dbCode.getUserId());
-        codeDao.deleteById(dbCode.getId());
+        codesDao.deleteById(dbCode.getId());
 
         return true;
     }

@@ -12,9 +12,7 @@ import java.util.List;
 @RegisterBeanMapper(Expense.class)
 public interface ExpensesDao {
 
-    @SqlUpdate("""
-        INSERT INTO expenses (car_id, text, price) VALUES (:carId, :text, :price) ON DUPLICATE KEY UPDATE price = price + VALUES(price)
-    """)
+    @SqlUpdate("INSERT INTO expenses (car_id, text, price, date) VALUES (:carId, :text, :price, :date) ON DUPLICATE KEY UPDATE price = price + VALUES(price)")
     void addOrSumExpense(@BindBean Expense expense);
 
     @SqlQuery("SELECT * FROM expenses")

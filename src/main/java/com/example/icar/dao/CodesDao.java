@@ -10,7 +10,7 @@ import org.jdbi.v3.sqlobject.statement.SqlUpdate;
 import java.util.Optional;
 
 @RegisterBeanMapper(Code.class)
-public interface CodeDao {
+public interface CodesDao {
 
     @SqlUpdate("INSERT INTO verification_codes (user_id, code, expires_at, used) VALUES (:userId, :code, :expiresAt, :used)")
     void insert(@BindBean Code code);
