@@ -15,7 +15,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.concurrent.*;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -36,14 +38,14 @@ public class CarServiceTest {
     @Mock
     private UsersDao usersDao;
 
-    private final Car car = new Car(null, "BMW", "E46", "VIN", "Petrol");
+    private final Car car = new Car(null, "BMW", "E46", "VIN", "Petrol", null);
 
     @Test
-    public void testAddingCarTest() {
+    public void testAddingCarTest() throws InterruptedException {
         //given
         //Car defined as field
         //when
-        carService.addCar(car);
+        carService.addCar(1,car);
 
         //then
         verify(carsDao).addCar(car);
@@ -56,7 +58,7 @@ public class CarServiceTest {
         when(carsDao.carExistByVin(car.getVin())).thenReturn(true);
 
         // when + then
-        assertThrows(CarAlreadyExistsException.class, () -> carService.addCar(car));
+        assertThrows(CarAlreadyExistsException.class, () -> carService.addCar(1,car));
 
         // verify
         verify(carsDao, times(1)).carExistByVin(car.getVin());
@@ -129,7 +131,7 @@ public class CarServiceTest {
         int userId = 1;
         List<Integer> carIds = List.of(1);
 
-        List<Car> expected = List.of(new Car(null, "BMW", "E46", "VIN", "Petrol"));
+        List<Car> expected = List.of(new Car(null, "BMW", "E46", "VIN", "Petrol", null));
 
         when(usersDao.existsUserById(userId)).thenReturn(true);
         when(usersCarsDao.getCarIdsByUserId(userId)).thenReturn(carIds);
@@ -153,4 +155,5 @@ public class CarServiceTest {
         verify(usersDao).existsUserById(userId);
         verifyNoInteractions(usersCarsDao, carsDao);
     }
+
 }

@@ -34,4 +34,9 @@ public class UserController {
         return userService.registerUser(user);
     }
 
+    @PutMapping("/update")
+    public ResponseEntity<?> updateUser(@RequestBody User user) {
+        return userService.updateUser(user);
+    }
+
 }

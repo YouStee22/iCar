@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -22,7 +24,6 @@ public class ExpenseService {
     }
 
     public ResponseEntity<?> addExpense(@RequestBody Expense expense) {
-        System.out.println(expense);
 
         if (!expensesDao.carExistsById(expense.getCarId())) {
             throw new CarDoesNotExistException(
@@ -31,6 +32,7 @@ public class ExpenseService {
         }
 
         expensesDao.addOrSumExpense(expense);
+        System.out.println(expense);
 
         return ResponseEntity.ok(
                 Map.of(

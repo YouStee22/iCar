@@ -19,9 +19,7 @@ public interface CarsDao {
     """)
     void addCar(@BindBean Car car);
 
-    @SqlQuery("""
-        SELECT * FROM cars WHERE id IN (<carIds>)
-    """)
+    @SqlQuery("SELECT * FROM cars WHERE id IN (<carIds>)")
     List<Car> getCarsByIds(@BindList("carIds") List<Integer> carIds);
 
     @SqlQuery("SELECT EXISTS(SELECT 1 FROM cars WHERE vin = :vin)")
@@ -38,4 +36,10 @@ public interface CarsDao {
 
     @SqlQuery("SELECT EXISTS(SELECT 1 FROM cars WHERE id = :id)")
     boolean carExistsById(@Bind("id") int id);
+
+    @SqlUpdate("""
+    UPDATE cars SET photo = :photo, name = :name, model = :model, registration = :registration, vin = :vin, fuel = :fuel, insurance_date = :insurance_date, 
+        inspection_date = :inspection_date, first_registration = :first_registration, weight = :weight, curb_weight = :curb_weight, tires=:tires WHERE id = :id
+    """)
+    int updateCar(@BindBean Car car);
 }

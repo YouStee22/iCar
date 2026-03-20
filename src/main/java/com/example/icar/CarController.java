@@ -1,6 +1,7 @@
 package com.example.icar;
 
 import com.example.icar.models.Car;
+import com.example.icar.models.User;
 import com.example.icar.service.CarService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,7 @@ public class CarController {
 
     @GetMapping                         //przeniesc do headera
     public List<Car> getAllSignedCars(@RequestParam("user_id") int userId) {
+        System.out.println(carService.getAllCarsBasedOnId(userId));
         return carService.getAllCarsBasedOnId(userId);
     }
 
@@ -27,14 +29,20 @@ public class CarController {
         return carService.getAllCars(userId);
     }
 
+    @GetMapping("/getAllUsersIds")
+    public List<User> getAllUsersIds(@RequestParam("carId") int carId) {
+        System.out.println(carId);
+        return carService.getUsersThatBelongsToCar(carId);
+    }
+
     @DeleteMapping("/delete")
     public void deleteCar(@RequestParam("carId") int carId, @RequestParam("userId") int userId) {
         carService.removeCar(userId, carId);
     }
 
     @PostMapping("/add")
-    public void addCar(@RequestBody Car car) {
-        carService.addCar(car);
+    public void addCar(@RequestParam("userId") int userId, @RequestBody Car car) throws InterruptedException {
+        carService.addCar(userId, car);
     }
                                             //car jest redundannte
     @GetMapping("/car/{carId}")
@@ -47,4 +55,10 @@ public class CarController {
         carService.signUserToCar(userId, carId);
         return ResponseEntity.ok().build();
     }
+
+    @PostMapping("/update/{carId}")
+    public ResponseEntity<?> updateCar(@PathVariable int carId, @RequestBody Car car) {
+       return carService.updateCar(carId, car);
+    }
+
 }

@@ -13,7 +13,7 @@ import java.util.List;
 public interface ExpensesDao {
 
     @SqlUpdate("""
-        INSERT INTO expenses (car_id, text, price) VALUES (:carId, :text, :price) ON DUPLICATE KEY UPDATE price = price + VALUES(price)
+        INSERT INTO expenses (car_id, text, price, payer_user_ids, split_values) VALUES (:carId, :text, :price, :payer_user_ids, :split_values) ON DUPLICATE KEY UPDATE price = price + VALUES(price)
     """)
     void addOrSumExpense(@BindBean Expense expense);
 

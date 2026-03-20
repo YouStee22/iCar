@@ -7,7 +7,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -30,6 +32,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Transactional
     public ResponseEntity<User> getUser(User user) {
         Optional<User> optionalUser = userDao.getUserByEmail(user);
         System.out.println(optionalUser);
@@ -82,4 +85,10 @@ public class UserService {
                     .body(user);
         }
     }
+
+    public ResponseEntity<?> updateUser(User user) {
+        userDao.updateUserSettings(user);
+        return ResponseEntity.ok(user);
+    }
+
 }
